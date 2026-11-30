@@ -38,9 +38,7 @@ class ModeGroup(click.Group):
 
         if commands:
             limit = formatter.width - 6 - max(len(name) for name, _ in commands)
-            rows = [
-                (name, command.get_short_help_str(limit)) for name, command in commands
-            ]
+            rows = [(name, command.get_short_help_str(limit)) for name, command in commands]
             with formatter.section("Modes"):
                 formatter.write_dl(rows)
 
@@ -66,14 +64,15 @@ class ModeGroup(click.Group):
 def run_GEOS(ctx, config_path, link):
     """Set up and submit GEOS experiments.
 
+    This help message shows the possible modes. Run
+    ``pypipe_geos_exp MODE -h`` for more information on a specific mode.
+
     This replaces run_GEOS.py and dynamically manages single GCM/SCM experiments
     or EMIP experiment suites.
     """
     if ctx.invoked_subcommand is not None:
         if config_path is not None or link is not None:
-            raise click.UsageError(
-                "When specifying a mode command, put --config and --link after the command."
-            )
+            raise click.UsageError("When specifying a mode command, put --config and --link after the command.")
         return
 
     if config_path is None:
