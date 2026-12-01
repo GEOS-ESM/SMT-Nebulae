@@ -69,7 +69,7 @@ class PatchGCMRUNJTests(unittest.TestCase):
         self.assertIn("setenv GEOS_DSL_BACKEND orch:dace:cpu:KJI", updated)
         self.assertIn("setenv FV3_DACEMODE BuildAndRun", updated)
         self.assertIn(
-            "setenv GT_CACHE_ROOT ${GEOSDIR}/.DSL_CACHE/orch_dace_cpu_KJI", updated
+            "setenv GT_CACHE_ROOT ${EXPDIR}/.DSL_CACHE/orch_dace_cpu_KJI", updated
         )
         self.assertNotIn("NDSL_LAYOUT", updated)
         self.assertNotIn("@pyFV3", updated)
