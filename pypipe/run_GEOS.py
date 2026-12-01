@@ -38,7 +38,9 @@ class ModeGroup(click.Group):
 
         if commands:
             limit = formatter.width - 6 - max(len(name) for name, _ in commands)
-            rows = [(name, command.get_short_help_str(limit)) for name, command in commands]
+            rows = [
+                (name, command.get_short_help_str(limit)) for name, command in commands
+            ]
             with formatter.section("Modes"):
                 formatter.write_dl(rows)
 
@@ -72,7 +74,9 @@ def run_GEOS(ctx, config_path, link):
     """
     if ctx.invoked_subcommand is not None:
         if config_path is not None or link is not None:
-            raise click.UsageError("When specifying a mode command, put --config and --link after the command.")
+            raise click.UsageError(
+                "When specifying a mode command, put --config and --link after the command."
+            )
         return
 
     if config_path is None:
