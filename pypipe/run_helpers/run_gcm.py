@@ -111,7 +111,7 @@ class GCMRunner(BaseRunner):
         if py_suffix and backend_safe:
             py_suffix = f"_{backend_safe.upper()}{py_suffix}"
 
-        return f"{self.args.mode.upper()}_C{self.args.horz}_L{self.args.vert}_NX{self.args.nx}_NY{self.args.ny}{py_suffix}"
+        return f"{self.args.mode.upper()}_C{str(self.args.horz).zfill(4)}_L{str(self.args.vert).zfill(3)}_NX{self.args.nx}_NY{self.args.ny}{py_suffix}"
 
     def run(self) -> None:
         """Execute the pipeline steps in sequence."""
