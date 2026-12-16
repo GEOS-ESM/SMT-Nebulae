@@ -76,6 +76,21 @@ execute_on: none
         self.assertEqual(result.exit_code, 0, result.output)
         self.assertFalse(runner_class.call_args.kwargs["link"])
 
+    def test_experiment_identity_config_and_cli_overrides(self):
+        result, runner_class = self.invoke_gcm(
+            "horz: 180\nvert: 72\nnx: 10\nny: 12\nduration: 1\n"
+            "execute_on: none\nexp_name: from_yaml\n"
+            "exp_description: YAML description\n",
+            "--exp_description",
+            "CLI description",
+        )
+
+        self.assertEqual(result.exit_code, 0, result.output)
+        self.assertEqual(runner_class.call_args.kwargs["exp_name"], "from_yaml")
+        self.assertEqual(
+            runner_class.call_args.kwargs["exp_description"], "CLI description"
+        )
+
     def test_keep_original_restarts_config_and_cli(self):
         base = "horz: 180\nvert: 72\nnx: 10\nny: 12\nduration: 1\nexecute_on: none\n"
         for yaml_value, cli, expected in (
@@ -311,6 +326,10 @@ link: false
                         "--no_link",
                         "--dace_mode",
                         "Run",
+                        "--exp_name",
+                        "custom_name",
+                        "--exp_description",
+                        "Custom description",
                         *mode_arguments,
                     ]
                     if use_config:
@@ -338,6 +357,8 @@ link: false
                         )
                         self.assertEqual(saved["machine"], "DISCOVER")
                         self.assertEqual(saved["dace_mode"], "Run")
+                        self.assertEqual(saved["exp_name"], "custom_name")
+                        self.assertEqual(saved["exp_description"], "Custom description")
                         if mode == "GCM":
                             self.assertTrue(saved["keep_original_restarts"])
                         self.assertEqual(saved["nx"], 2)

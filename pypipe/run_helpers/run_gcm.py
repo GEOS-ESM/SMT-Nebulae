@@ -19,7 +19,10 @@ class GCMRunner(BaseRunner):
             if len(getattr(self.args, "pymodules", [])) > 0
             else "CPU"
         ).upper()
-        self.exp_name = self._build_experiment_name()
+        custom_name = getattr(self.args, "exp_name", None)
+        self.exp_name = (
+            custom_name if custom_name is not None else self._build_experiment_name()
+        )
         self.exp_dir_root = os.path.join(self.rundir, self.args.top_exp_dir)
         self.exp_dir = os.path.join(self.exp_dir_root, self.exp_name)
         self.cache_dir = os.path.abspath(os.path.join(self.exp_dir, ".DSL_CACHE"))

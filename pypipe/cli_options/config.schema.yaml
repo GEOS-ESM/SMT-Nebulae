@@ -12,6 +12,9 @@ shared:
     <<: *paths
     execute_on: {type: string, description: Execution target.}
     link: {type: boolean, description: Create a link to the GEOS executable in the experiment directory.}
+  experiment_identity: &experiment_identity
+    exp_name: {type: [string, "null"], description: Custom experiment ID and directory name; null generates a name.}
+    exp_description: {type: [string, "null"], description: One-line experiment description; null uses the experiment name.}
   dsl: &dsl
     pymodules:
       type: array
@@ -49,7 +52,7 @@ shared:
 commands:
   gcm:
     properties:
-      <<: [*machine, *experiment_setup, *dsl, *physics, *grid, *batch_timing]
+      <<: [*machine, *experiment_setup, *experiment_identity, *dsl, *physics, *grid, *batch_timing]
       end_date: {type: [string, "null"], description: Run end date in YYYYMMDDHHMMSS format.}
       duration: {type: [integer, "null"], description: Run duration; mutually exclusive with end_date.}
       duration_unit: {type: string, description: Duration unit.}
@@ -57,7 +60,7 @@ commands:
       keep_original_restarts: {type: boolean, description: "Exit after the model run status before restart and other post-processing."}
   emip:
     properties:
-      <<: [*machine, *experiment_setup, *dsl, *physics, *grid, *batch_timing]
+      <<: [*machine, *experiment_setup, *experiment_identity, *dsl, *physics, *grid, *batch_timing]
       duration: {type: integer, description: Number of months to run each member.}
       start_year:
         type: string

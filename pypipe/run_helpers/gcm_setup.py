@@ -86,11 +86,16 @@ def prepare_gcm_setup(runner):
     exp_dir = os.path.abspath(runner.exp_dir)
     geos_dir = os.path.abspath(args.geos_dir)
     exp_name = str(runner.exp_name)
+    description = getattr(args, "exp_description", None)
     # gcm_setup expands paths unquoted and scans components until it finds EXPID.
     # Reject paths it cannot safely parse, including ambiguous repeated EXPIDs.
     if (
         not exp_name
         or exp_name in {".", ".."}
+        or (
+            getattr(args, "exp_name", None) is not None
+            and not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.-]*", exp_name)
+        )
         or Path(exp_dir).name != exp_name
         or exp_name in Path(exp_dir).parts[:-1]
         or any(re.search(r"[\s*?\[\]{}'\"\\`$!;|&<>]", p) for p in (exp_dir, geos_dir))
@@ -108,7 +113,7 @@ def prepare_gcm_setup(runner):
         }.get(str(args.microphysics).upper(), str(args.microphysics))
     responses = {
         "expid": exp_name,
-        "description": exp_name,
+        "description": exp_name if description is None else description,
         "clone": "NO",
         "atmos_horizontal": f"c{str(args.horz).removeprefix('c')}",
         "atmos_vertical": str(args.vert),

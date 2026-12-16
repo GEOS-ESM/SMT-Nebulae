@@ -97,11 +97,14 @@ class GCMSetupTests(unittest.TestCase):
         ]
 
     def test_direct_setup_answers_and_isolates_home(self):
+        self.runner.args.exp_description = "An independent description"
         self.write_setup(self.common_prompts())
         run_gcm_setup(self.runner, prompt_timeout=3)
         answers = self.log.read_text()
         for entry in (
             "link=--link",
+            "expid=experiment",
+            "description=An independent description",
             "microphysics=GFDL_1M",
             "processor=mil",
             "data_ocean=o2",
@@ -178,6 +181,36 @@ class GCMSetupTests(unittest.TestCase):
         marker = Path(self.runner.exp_dir) / "keep"
         marker.write_text("keep")
         with self.assertRaises(FileNotFoundError):
+            SetupDirectory().operate(self.runner)
+        self.assertTrue(marker.exists())
+
+    def test_invalid_identity_does_not_remove_existing_experiment(self):
+        self.write_setup(self.common_prompts())
+        with patch("run_helpers.setup.shutil.rmtree") as remove:
+            for invalid_name in (
+                "",
+                ".",
+                "..",
+                "nested/name",
+                "bad name",
+                "bad;name",
+                "bad(name)",
+            ):
+                with self.subTest(name=invalid_name):
+                    self.runner.args.exp_name = invalid_name
+                    self.runner.exp_name = invalid_name
+                    self.runner.exp_dir = str(self.root / invalid_name)
+                    with self.assertRaisesRegex(ValueError, "unambiguous and safe"):
+                        SetupDirectory().operate(self.runner)
+            remove.assert_not_called()
+
+        self.runner.exp_name = "experiment"
+        self.runner.args.exp_name = "experiment"
+        self.runner.exp_dir = str(self.root / "experiment")
+        marker = Path(self.runner.exp_dir) / "keep"
+        marker.write_text("keep")
+        self.runner.args.exp_description = "first line\nsecond line"
+        with self.assertRaisesRegex(ValueError, "single line"):
             SetupDirectory().operate(self.runner)
         self.assertTrue(marker.exists())
 
