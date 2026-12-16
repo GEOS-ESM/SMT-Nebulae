@@ -63,7 +63,96 @@ With the `spack` environment and serialbox, you now have everything to compile G
     - the output directory `[output_dir]` doesn't need to exist yet
     - for the translate test system, store an `input.nml` with grid type and layout in `[output_dir]` (see below)
 
-Assuming a C24 / L181 run with `NX=1` / `NY=6`, the `input.nml` to be stored with your serialized data looks like this:
+## Configuration file (namelist)
+
+Translate tests need a config file ("namelist", `input.nml`) to read some configurations from. The values of this config file are spread in a couple of config files that drive a GEOS run. In addition, some values are hard-coded and/or (silently) overwritten in code based on other config values. The only reliable way to get "the full namelist" is to look at the model output ([how to save output](./local_build_usage.md#save-commandline-output)); the final values are printed on the commandline, looking something like this
+
+```none
+FV3 grid_name: Gnomonic
+FV3 grid_file: Inline
+FV3 grid_type:  0
+ FV3 Momentum (or KE) options:
+FV3 hord_mt:   5
+FV3 kord_mt:   9
+FV3 kord_wz:   9
+ FV3 Vorticity & w transport options:
+FV3 hord_vt:   6
+ FV3 Heat & air mass (delp) transport options:
+FV3 hord_tm:   6
+FV3 hord_dp:  -6
+FV3 kord_tm:   9
+ FV3 Tracer transport options:
+FV3 ncnst:  45
+FV3 hord_tr:   8
+FV3 kord_tr:   9
+FV3 lim_fac: 1.00000
+ FV3 Damping options:
+FV3 nord:   2
+FV3 dddmp: 0.20000
+FV3 d2_bg: 0.00000
+FV3 d4_bg_top: 0.12000
+FV3 d4_bg_bot: 0.12000
+FV3 vtdm4: 0.01000
+FV3 d2_bg_k1: 0.20000
+FV3 d2_bg_k2: 0.10000
+FV3 d2_divg_max_k1: 0.15000
+FV3 d2_divg_max_k2: 0.08000
+FV3 damp_k_k1: 0.20000
+FV3 damp_k_k2: 0.12000
+FV3 do_sat_adj: F
+FV3 do_vort_damp: T
+FV3 beta:  0.0000
+FV3 n_zfilter:  21
+FV3 n_sponge:   9
+FV3 d_ext: 0.00000
+FV3 nwat:   3
+FV3 p_fac: 0.05000
+FV3 a_imp: 1.00000
+FV3 dz_min: 3.00000
+ FV3 Splitting options:
+FV3 n_split:   2
+FV3 m_split: 226
+FV3 k_split:   1
+FV3 q_split:   0
+ FV3 Grid options:
+FV3 npx:   25
+FV3 npy:   25
+FV3 npz:   72
+FV3 ntiles:    6
+ FV3 Additional options:
+FV3 nf_omega:       1
+FV3 fv_sg_adj:    1800
+FV3 na_init:       0
+FV3 d_con: 1.00000
+FV3 consv_te: 1.00000
+FV3 delt_max: 0.00200
+FV3 ke_bg: 0.00000
+ FV3 Rayleigh Damping Options:
+FV3 RF_fast: F
+FV3 tau:  4.0000
+FV3 rf_cutoff:    25.0
+ FV3 Logical options:
+FV3 external_eta: T
+FV3 fill: T
+FV3 fill_dp: F
+FV3 fill_wz: F
+FV3 exact_sum: 1
+FV3 adjust_dry_mass: T
+FV3 remap_option:    0
+FV3 gmao_remap:    0
+FV3 gmao_top_bc: T
+FV3 gmao_bot_bc: T
+FV3 z_tracer: T
+FV3 hydrostatic: F
+FV3 phys_hydrostatic: T
+FV3 hybrid_z: F
+FV3 Make_NH: F
+FV3 make_hybrid_z: F
+FV3 a2b_ord:    4
+FV3 c2l_ord:    4
+```
+
+translate those into an `input.nml` looking something like this
 
 ```nml
 &fv_core_nml
@@ -72,5 +161,8 @@ Assuming a C24 / L181 run with `NX=1` / `NY=6`, the `input.nml` to be stored wit
  npx = 25
  npy = 25
  npz = 181
+ (...)
 /
 ```
+
+Note: there _might_ be a script somewhere that is capable of doing the translation automatically. If anyone knows, it's Florian.
